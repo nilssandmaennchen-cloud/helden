@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "leben",
+  "version": "${version}",
+  "name": "Leben",
+  "description": "3 Leben. Ein Leben geht verloren, wenn du im Combat stirbst (20 Sekunden nach einem Spielerschlag).",
+  "authors": ["du"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["de.leben.LebenMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
