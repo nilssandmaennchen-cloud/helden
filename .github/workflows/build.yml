@@ -1,0 +1,53 @@
+name: Helden-Zip bauen
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0
+
+      - name: Mod bauen
+        run: gradle build
+
+      - name: Profil-Zip zusammenstellen
+        run: |
+          mkdir -p helden/overrides/mods
+          cp build/libs/leben-fabric-1.0.jar helden/overrides/mods/
+          URL=$(curl -s 'https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D' | jq -r '.[0].files[0].url')
+          echo "Fabric API: $URL"
+          curl -L -o helden/overrides/mods/fabric-api.jar "$URL"
+          cat > helden/manifest.json << 'JSON'
+          {
+            "minecraft": {
+              "version": "26.3",
+              "modLoaders": [ { "id": "fabric-0.19.5", "primary": true } ]
+            },
+            "manifestType": "minecraftModpack",
+            "manifestVersion": 1,
+            "name": "Helden",
+            "version": "1.0",
+            "author": "du",
+            "files": [],
+            "overrides": "overrides"
+          }
+          JSON
+          cd helden && zip -r ../helden.zip manifest.json overrides
+          ls -l ../helden.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helden
+          path: helden.zip
