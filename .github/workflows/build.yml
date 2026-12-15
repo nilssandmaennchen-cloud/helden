@@ -26,9 +26,6 @@ jobs:
         run: |
           mkdir -p helden/overrides/mods
           cp build/libs/leben-fabric-1.0.jar helden/overrides/mods/
-          URL=$(curl -s 'https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D' | jq -r '.[0].files[0].url')
-          echo "Fabric API: $URL"
-          curl -L -o helden/overrides/mods/fabric-api.jar "$URL"
           cat > helden/manifest.json << 'JSON'
           {
             "minecraft": {
@@ -40,7 +37,9 @@ jobs:
             "name": "Helden",
             "version": "1.0",
             "author": "du",
-            "files": [],
+            "files": [
+              { "projectID": 306612, "fileID": 8913512, "required": true }
+            ],
             "overrides": "overrides"
           }
           JSON
